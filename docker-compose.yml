@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: notification-service-mongodb
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    volumes:
+      - notification-service-mongodb-data:/data/db
+    networks:
+      - memap-shared-network
+
+  notification-service:
+    build: . # build image từ Dockerfile hiện tại
+    container_name: notification-service
+    ports:
+      - "8091:8091" # map cổng host:container (REST API)
+    env_file:
+      - .env # load toàn bộ biến môi trường từ file .env
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/notification_service
+      - GRPC_CLIENT_ROADMAP_ADDRESS=static://roadmap-service:9083 # gRPC client connects to Roadmap Service
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-changeme-local-dev-only}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8091/notification/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped # tự động khởi động lại nếu container dừng
+    networks:
+      - memap-shared-network
+
+networks:
+  memap-shared-network:
+    external: true
+
+volumes:
+  notification-service-mongodb-data:
