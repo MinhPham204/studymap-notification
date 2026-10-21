@@ -32,7 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 openspec/
-.github
+# Keep GitHub tooling private, but publish the submodule notification workflow.
+.github/*
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/notify-studymap.yml
 AGENTS.md
 
 .env
