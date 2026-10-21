@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:file:.env[.properties]"
   application:
     name: notification-service
   boot:
@@ -10,7 +12,7 @@ spring:
           name: notification-service
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/notification_service}
+      uri: ${MONGODB_URI:mongodb://localhost:27017/notification-db?directConnection=true}
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6382}
