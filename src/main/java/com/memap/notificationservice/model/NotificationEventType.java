@@ -11,6 +11,7 @@ public enum NotificationEventType {
   ROADMAP_ROLE_ASSIGNED,
   ROADMAP_ACCESS_REMOVED,
   ROADMAP_COMPLETED,
+  CLASS_ANNOUNCEMENT,
 
   // Profile events
   PROFILE_WELCOME,
