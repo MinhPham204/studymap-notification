@@ -18,6 +18,8 @@ public class NotificationContentBuilder {
       NotificationEventType.class);
 
   static {
+    TEMPLATES.put(NotificationEventType.CLASS_ANNOUNCEMENT,
+        new NotificationContent("New class announcement", "Open your class to read the announcement."));
     TEMPLATES.put(NotificationEventType.ROADMAP_SHARED,
         new NotificationContent(
             "{{senderName}} shared a roadmap with you",

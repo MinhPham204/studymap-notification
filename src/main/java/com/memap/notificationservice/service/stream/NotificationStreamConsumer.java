@@ -160,12 +160,14 @@ public class NotificationStreamConsumer {
       return;
     }
 
-    if (notificationMongoRepository.existsByStreamMessageId(messageId)) {
+    Map<String, String> metadata = parseMetadata(metadataJson);
+    String deduplicationId = "CLASS_ANNOUNCEMENT".equals(templateKey) && StringUtils.hasText(metadata.get("eventId"))
+        ? "class-announcement:" + metadata.get("eventId") : messageId;
+    if (notificationMongoRepository.existsByStreamMessageId(deduplicationId)) {
       acknowledge(messageId);
       return;
     }
 
-    Map<String, String> metadata = parseMetadata(metadataJson);
     NotificationTemplateDocument template = notificationTemplateMongoRepository.findByTemplateKey(templateKey)
         .orElse(null);
 
@@ -173,7 +175,12 @@ public class NotificationStreamConsumer {
     String content;
     Channel channel;
 
-    if (template == null) {
+    if ("CLASS_ANNOUNCEMENT".equals(templateKey)) {
+      // Keep private class/group content out of durable notification inboxes.
+      title = "New class announcement";
+      content = "Open your class to read the announcement.";
+      channel = Channel.SYSTEM;
+    } else if (template == null) {
       title = templateKey;
       content = metadataJson != null ? metadataJson : "";
       channel = Channel.SYSTEM;
@@ -191,7 +198,7 @@ public class NotificationStreamConsumer {
         channel,
         referenceType,
         referenceId,
-        messageId);
+        deduplicationId);
 
     var savedDocument = notificationMongoRepository.save(NotificationPersistenceMapper.toDocument(notification));
     Notification saved = NotificationPersistenceMapper.toDomain(savedDocument);
