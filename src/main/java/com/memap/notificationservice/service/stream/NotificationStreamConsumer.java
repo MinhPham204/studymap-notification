@@ -161,8 +161,10 @@ public class NotificationStreamConsumer {
     }
 
     Map<String, String> metadata = parseMetadata(metadataJson);
-    String deduplicationId = "CLASS_ANNOUNCEMENT".equals(templateKey) && StringUtils.hasText(metadata.get("eventId"))
-        ? "class-announcement:" + metadata.get("eventId") : messageId;
+    String deduplicationId = ("CLASS_ANNOUNCEMENT".equals(templateKey) || "ROADMAP_UPDATED".equals(templateKey))
+        && StringUtils.hasText(metadata.get("eventId"))
+        ? ("CLASS_ANNOUNCEMENT".equals(templateKey) ? "class-announcement:" : "roadmap_updated:")
+            + metadata.get("eventId") : messageId;
     if (notificationMongoRepository.existsByStreamMessageId(deduplicationId)) {
       acknowledge(messageId);
       return;

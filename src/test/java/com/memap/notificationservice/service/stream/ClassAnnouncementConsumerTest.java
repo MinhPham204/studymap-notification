@@ -45,4 +45,33 @@ class ClassAnnouncementConsumerTest {
         verify(stream).acknowledge("notification_stream", "notification_group", "1-0");
         verify(stream).acknowledge("notification_stream", "notification_group", "2-0");
     }
+
+    @Test void roadmapUpdatesUseStableEventIdentityForRetryDeduplication() {
+        var redis = mock(StringRedisTemplate.class);
+        @SuppressWarnings("unchecked") StreamOperations<String, Object, Object> stream = mock(StreamOperations.class);
+        when(redis.opsForStream()).thenReturn(stream);
+        var repository = mock(NotificationMongoRepository.class);
+        var templates = mock(NotificationTemplateMongoRepository.class);
+        var push = mock(NotificationPubSubPublisher.class);
+        when(templates.findByTemplateKey("ROADMAP_UPDATED")).thenReturn(Optional.of(
+                com.memap.notificationservice.repository.document.NotificationTemplateDocument.builder()
+                        .templateKey("ROADMAP_UPDATED").title("Roadmap updated")
+                        .content("{{changeSummary}} Open the roadmap.")
+                        .channel(com.memap.notificationservice.model.Channel.SYSTEM).build()));
+        when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+        var consumer = new NotificationStreamConsumer(redis, new NotificationStreamProperties(), repository, templates, push, new ObjectMapper());
+        Map<Object, Object> values = new HashMap<>(Map.of("template_key", "ROADMAP_UPDATED", "origin_service", "roadmap-service",
+                "receiver_user_id", "learner-1", "reference_type", "ROADMAP", "reference_id", "roadmap-1",
+                "metadata", "{\"eventId\":\"evt-1:alloc-1:learner-1\",\"changeSummary\":\"A learning topic was updated.\"}"));
+        consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("3-0")));
+        var document = org.mockito.ArgumentCaptor.forClass(NotificationDocument.class);
+        verify(repository).save(document.capture());
+        assertThat(document.getValue().getContent()).contains("A learning topic was updated")
+                .doesNotContain("evt-1", "answer");
+        assertThat(document.getValue().getStreamMessageId()).isEqualTo("roadmap_updated:evt-1:alloc-1:learner-1");
+        when(repository.existsByStreamMessageId("roadmap_updated:evt-1:alloc-1:learner-1")).thenReturn(true);
+        consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("4-0")));
+        verify(repository, times(1)).save(any());
+        verify(push, times(1)).publish(any());
+    }
 }
