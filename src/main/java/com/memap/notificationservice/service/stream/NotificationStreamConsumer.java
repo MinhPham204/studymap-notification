@@ -161,8 +161,9 @@ public class NotificationStreamConsumer {
     }
 
     Map<String, String> metadata = parseMetadata(metadataJson);
-    String deduplicationId = "CLASS_ANNOUNCEMENT".equals(templateKey) && StringUtils.hasText(metadata.get("eventId"))
-        ? "class-announcement:" + metadata.get("eventId") : messageId;
+    boolean learningAlert = "CLASS_LEARNING_ALERT".equals(templateKey);
+    String deduplicationId = ("CLASS_ANNOUNCEMENT".equals(templateKey) || learningAlert) && StringUtils.hasText(metadata.get("eventId"))
+        ? (learningAlert ? "class-learning-alert:" : "class-announcement:") + metadata.get("eventId") : messageId;
     if (notificationMongoRepository.existsByStreamMessageId(deduplicationId)) {
       acknowledge(messageId);
       return;
@@ -175,7 +176,16 @@ public class NotificationStreamConsumer {
     String content;
     Channel channel;
 
-    if ("CLASS_ANNOUNCEMENT".equals(templateKey)) {
+    if (learningAlert) {
+      title = "Learning reminder";
+      content = switch (metadata.getOrDefault("alertType", "")) {
+        case "DUE_SOON" -> "Required learning is due within 24 hours. Open your class for details.";
+        case "OVERDUE" -> "Required learning is overdue. Open your class for details.";
+        case "INACTIVE" -> "A student has been inactive for 7 days. Open your class for details.";
+        default -> "Open your class to view your learning alert.";
+      };
+      channel = Channel.SYSTEM;
+    } else if ("CLASS_ANNOUNCEMENT".equals(templateKey)) {
       // Keep private class/group content out of durable notification inboxes.
       title = "New class announcement";
       content = "Open your class to read the announcement.";
@@ -200,7 +210,15 @@ public class NotificationStreamConsumer {
         referenceId,
         deduplicationId);
 
-    var savedDocument = notificationMongoRepository.save(NotificationPersistenceMapper.toDocument(notification));
+    var document = NotificationPersistenceMapper.toDocument(notification);
+    com.memap.notificationservice.repository.document.NotificationDocument savedDocument;
+    if (learningAlert && StringUtils.hasText(metadata.get("eventId"))) {
+      document.setId(java.util.UUID.nameUUIDFromBytes(deduplicationId.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());
+      try { savedDocument = notificationMongoRepository.insert(document); }
+      catch (org.springframework.dao.DuplicateKeyException concurrentDelivery) { acknowledge(messageId); return; }
+    } else {
+      savedDocument = notificationMongoRepository.save(document);
+    }
     Notification saved = NotificationPersistenceMapper.toDomain(savedDocument);
 
     NotificationPushEvent pushEvent = new NotificationPushEvent(

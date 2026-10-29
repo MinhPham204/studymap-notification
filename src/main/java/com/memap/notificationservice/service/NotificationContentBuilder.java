@@ -18,6 +18,8 @@ public class NotificationContentBuilder {
       NotificationEventType.class);
 
   static {
+    TEMPLATES.put(NotificationEventType.CLASS_LEARNING_ALERT,
+        new NotificationContent("Learning reminder", "Open your class to view your learning alert."));
     TEMPLATES.put(NotificationEventType.CLASS_ANNOUNCEMENT,
         new NotificationContent("New class announcement", "Open your class to read the announcement."));
     TEMPLATES.put(NotificationEventType.ROADMAP_SHARED,
