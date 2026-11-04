@@ -117,6 +117,9 @@ public class MongoPersistenceInitializer implements ApplicationRunner {
                                                 Channel.SYSTEM, NotificationType.ROADMAP),
                                 template("ROADMAP_ACCESS_REMOVED", "Roadmap Access Removed",
                                                 "Your access to the roadmap \"{{roadmapName}}\" has been removed by {{senderName}}.",
+                                                Channel.SYSTEM, NotificationType.ROADMAP),
+                                template("ROADMAP_UPDATED", "Roadmap updated",
+                                                "{{changeSummary}} Open the roadmap to see the current content.",
                                                 Channel.SYSTEM, NotificationType.ROADMAP));
         }
 

@@ -147,6 +147,10 @@
     {
       template_key: "ROADMAP_ACCESS_REMOVED", title: "Roadmap Access Removed",
       content: 'Your access to the roadmap "{{roadmapName}}" has been removed by {{senderName}}.', notificationType: "ROADMAP"
+    },
+    {
+      template_key: "ROADMAP_UPDATED", title: "Roadmap updated",
+      content: "{{changeSummary}} Open the roadmap to see the current content.", notificationType: "ROADMAP"
     }
   ];
 

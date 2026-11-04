@@ -10,6 +10,7 @@ public enum NotificationEventType {
   ROADMAP_ADDED_AS_MEMBER,
   ROADMAP_ROLE_ASSIGNED,
   ROADMAP_ACCESS_REMOVED,
+  ROADMAP_UPDATED,
   ROADMAP_COMPLETED,
   CLASS_ANNOUNCEMENT,
 
@@ -20,7 +21,8 @@ public enum NotificationEventType {
 
   // AI service events
   AI_ROADMAP_GENERATED,
-  AI_ROADMAP_GENERATION_FAILED;
+  AI_ROADMAP_GENERATION_FAILED,
+  SUBSCRIPTION_EXPIRED;
 
   public static NotificationEventType from(String value) {
     try {

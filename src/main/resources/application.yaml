@@ -54,6 +54,8 @@ management:
     health:
       show-details: always
 notification:
+  payment-events:
+    queue: ${NOTIFICATION_PAYMENT_EVENTS_QUEUE:notification-payment-events}
   internal:
     api-key: ${INTERNAL_API_KEY:changeme-local-dev-only}
   sse:
