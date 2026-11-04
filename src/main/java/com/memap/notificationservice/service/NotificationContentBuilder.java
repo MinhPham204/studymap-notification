@@ -60,6 +60,10 @@ public class NotificationContentBuilder {
         new NotificationContent(
             "AI roadmap generation failed",
             "AI roadmap generation failed. Please try again"));
+    TEMPLATES.put(NotificationEventType.SUBSCRIPTION_EXPIRED,
+        new NotificationContent(
+            "Your PRO plan has expired",
+            "Your account is now on the FREE plan. Choose a PRO plan to restore paid limits."));
   }
 
   public NotificationContent build(NotificationEventType eventType, Map<String, Object> metadata) {

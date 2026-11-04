@@ -8,5 +8,6 @@ public record InternalNotificationRequest(
     @NotBlank(message = "eventType is required") String eventType,
     @NotBlank(message = "receiverId is required") String receiverId,
     String senderId,
-    Map<String, Object> metadata) {
+    Map<String, Object> metadata,
+    String eventId) {
 }

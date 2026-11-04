@@ -21,7 +21,8 @@ public enum NotificationEventType {
 
   // AI service events
   AI_ROADMAP_GENERATED,
-  AI_ROADMAP_GENERATION_FAILED;
+  AI_ROADMAP_GENERATION_FAILED,
+  SUBSCRIPTION_EXPIRED;
 
   public static NotificationEventType from(String value) {
     try {

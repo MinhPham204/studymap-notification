@@ -10,7 +10,11 @@ import com.memap.notificationservice.model.NotificationEventType;
 import com.memap.notificationservice.repository.NotificationMongoRepository;
 import com.memap.notificationservice.repository.mapper.NotificationPersistenceMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -33,10 +37,18 @@ public class SendNotificationService {
 
   public NotificationResponse sendInternal(InternalNotificationRequest request) {
     NotificationEventType eventType = NotificationEventType.from(request.eventType());
-    NotificationContent content = contentBuilder.build(eventType, request.metadata());
+    Map<String, Object> metadata = request.metadata() == null ? Map.of() : request.metadata();
+    String deduplicationId = StringUtils.hasText(request.eventId()) ? "event:" + request.eventId() : null;
+    if (deduplicationId != null) {
+      var existing = mongoRepository.findByStreamMessageId(deduplicationId);
+      if (existing.isPresent()) {
+        return NotificationResponse.from(NotificationPersistenceMapper.toDomain(existing.get()), eventType.name());
+      }
+    }
+    NotificationContent content = contentBuilder.build(eventType, metadata);
 
-    String referenceType = (String) request.metadata().get("referenceType");
-    String referenceId = (String) request.metadata().get("referenceId");
+    String referenceType = (String) metadata.get("referenceType");
+    String referenceId = (String) metadata.get("referenceId");
 
     Notification notification = Notification.create(
         content.title(),
@@ -46,9 +58,17 @@ public class SendNotificationService {
         Channel.SYSTEM,
         referenceType,
         referenceId,
-        null);
+        deduplicationId);
 
-    var saved = mongoRepository.save(NotificationPersistenceMapper.toDocument(notification));
+    var document = NotificationPersistenceMapper.toDocument(notification);
+    com.memap.notificationservice.repository.document.NotificationDocument saved;
+    try {
+      saved = mongoRepository.save(document);
+    } catch (DuplicateKeyException duplicate) {
+      if (deduplicationId == null) throw duplicate;
+      saved = mongoRepository.findByStreamMessageId(deduplicationId).orElseThrow(() -> duplicate);
+      return NotificationResponse.from(NotificationPersistenceMapper.toDomain(saved), eventType.name());
+    }
     NotificationResponse response = NotificationResponse.from(
         NotificationPersistenceMapper.toDomain(saved),
         eventType.name());
