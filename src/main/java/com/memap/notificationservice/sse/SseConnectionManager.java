@@ -8,6 +8,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -73,6 +74,25 @@ public class SseConnectionManager {
         remove(userId, emitterId);
       }
     }
+  }
+
+  public void closeAll(String userId) {
+    Map<String, SseEmitter> userEmitters = emittersByUser.remove(userId);
+    if (userEmitters == null || userEmitters.isEmpty()) return;
+    userEmitters.forEach((emitterId, emitter) -> {
+      totalConnectionCount.decrementAndGet();
+      try {
+        emitter.complete();
+      } catch (RuntimeException exception) {
+        log.debug("Could not gracefully close SSE emitter {} for disabled user {}", emitterId, userId);
+        emitter.completeWithError(exception);
+      }
+    });
+    log.info("Closed {} SSE connection(s) for disabled user {}", userEmitters.size(), userId);
+  }
+
+  public Set<String> activeUserIds() {
+    return Set.copyOf(emittersByUser.keySet());
   }
 
   @Scheduled(fixedDelay = 30000)
