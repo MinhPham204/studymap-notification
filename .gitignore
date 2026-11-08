@@ -66,3 +66,6 @@ CLAUDE.local.md
 AGENTS.md
 GEMINI.md
 skills-lock.json
+
+# Deferred learning-alert test (kept locally)
+/src/test/java/com/memap/notificationservice/service/stream/LearningAlertConsumerTest.java
