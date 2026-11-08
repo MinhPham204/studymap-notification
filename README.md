@@ -140,6 +140,8 @@ The service uses `TrustedGatewayJwtDecoder`, which parses JWT claims without ind
 | `REDIS_HOST` | `localhost` | Redis host |
 | `REDIS_PORT` | `6382` | Host Redis port |
 | `INTERNAL_API_KEY` | `changeme-local-dev-only` | Internal API shared key |
+| `PROFILE_SERVICE_URL` | `http://profile-service:8082/profile` | Profile endpoint used to revalidate long-lived SSE sessions |
+| `NOTIFICATION_SSE_ACCOUNT_STATUS_CHECK_MS` | `15000` | Interval for closing SSE sessions when a Redis revocation event was missed; status lookup fails closed |
 | `STREAM_NAME` | `notification_stream` | Input stream |
 | `GROUP_NAME` | `notification_group` | Consumer group |
 | `CONSUMER_NAME` | `notification-service-1` | Consumer identity; distinguish instances when scaling |

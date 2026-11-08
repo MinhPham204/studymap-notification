@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class SseRedisSubscriber implements MessageListener {
 
   private static final String CHANNEL_PREFIX = "user_notif:";
+  private static final String ACCOUNT_DISABLED_CHANNEL = "user-account-disabled";
 
   private final SseConnectionManager sseConnectionManager;
   private final ObjectMapper objectMapper;
@@ -22,6 +23,12 @@ public class SseRedisSubscriber implements MessageListener {
   @Override
   public void onMessage(Message message, byte[] pattern) {
     String channel = new String(message.getChannel());
+    if (ACCOUNT_DISABLED_CHANNEL.equals(channel)) {
+      String userId = new String(message.getBody()).trim();
+      if (!userId.isEmpty()) sseConnectionManager.closeAll(userId);
+      return;
+    }
+    if (!channel.startsWith(CHANNEL_PREFIX)) return;
     String userId = channel.substring(CHANNEL_PREFIX.length());
     String body = new String(message.getBody());
     log.info("Received Pub/Sub message on channel {}, userId={}", channel, userId);
