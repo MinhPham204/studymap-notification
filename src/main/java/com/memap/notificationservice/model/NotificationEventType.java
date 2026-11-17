@@ -22,7 +22,14 @@ public enum NotificationEventType {
   // AI service events
   AI_ROADMAP_GENERATED,
   AI_ROADMAP_GENERATION_FAILED,
-  SUBSCRIPTION_EXPIRED;
+  SUBSCRIPTION_EXPIRED,
+
+  // Community events (roadmap-service, add-community-notifications)
+  COMMUNITY_REPLY_ON_POST,
+  COMMUNITY_REPLY_TO_REPLY,
+  COMMUNITY_POST_APPROVED,
+  COMMUNITY_POST_REJECTED,
+  COMMUNITY_REPLY_ACCEPTED;
 
   public static NotificationEventType from(String value) {
     try {

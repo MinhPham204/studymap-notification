@@ -13,6 +13,8 @@ import com.memap.notificationservice.repository.NotificationMongoRepository;
 import com.memap.notificationservice.repository.NotificationTemplateMongoRepository;
 import com.memap.notificationservice.repository.document.NotificationTemplateDocument;
 import com.memap.notificationservice.repository.mapper.NotificationPersistenceMapper;
+import com.memap.notificationservice.service.CommunityNotificationContent;
+import com.memap.notificationservice.service.NotificationContent;
 import com.memap.notificationservice.service.NotificationPubSubPublisher;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -161,10 +163,7 @@ public class NotificationStreamConsumer {
     }
 
     Map<String, String> metadata = parseMetadata(metadataJson);
-    String deduplicationId = ("CLASS_ANNOUNCEMENT".equals(templateKey) || "ROADMAP_UPDATED".equals(templateKey))
-        && StringUtils.hasText(metadata.get("eventId"))
-        ? ("CLASS_ANNOUNCEMENT".equals(templateKey) ? "class-announcement:" : "roadmap_updated:")
-            + metadata.get("eventId") : messageId;
+    String deduplicationId = deduplicationId(templateKey, metadata, messageId);
     if (notificationMongoRepository.existsByStreamMessageId(deduplicationId)) {
       acknowledge(messageId);
       return;
@@ -181,6 +180,13 @@ public class NotificationStreamConsumer {
       // Keep private class/group content out of durable notification inboxes.
       title = "New class announcement";
       content = "Open your class to read the announcement.";
+      channel = Channel.SYSTEM;
+    } else if (CommunityNotificationContent.isCommunity(templateKey)) {
+      // Fixed wording only: post/reply bodies and moderation reasons stay out of the inbox.
+      NotificationContent fixed = CommunityNotificationContent.build(templateKey, metadata)
+          .orElse(new NotificationContent("Community update", "Open the community to see what is new."));
+      title = fixed.title();
+      content = fixed.content();
       channel = Channel.SYSTEM;
     } else if (template == null) {
       title = templateKey;
@@ -218,6 +224,23 @@ public class NotificationStreamConsumer {
     notificationPubSubPublisher.publish(pushEvent);
     log.info("Stream message {} processed: notificationId={}, receiverId={}, eventType={}", messageId, pushEvent.notificationId(), pushEvent.receiverId(), templateKey);
     acknowledge(messageId);
+  }
+
+  private static String deduplicationId(String templateKey, Map<String, String> metadata, String messageId) {
+    String eventId = metadata.get("eventId");
+    if (!StringUtils.hasText(eventId)) {
+      return messageId;
+    }
+    if ("CLASS_ANNOUNCEMENT".equals(templateKey)) {
+      return "class-announcement:" + eventId;
+    }
+    if ("ROADMAP_UPDATED".equals(templateKey)) {
+      return "roadmap_updated:" + eventId;
+    }
+    if (CommunityNotificationContent.isCommunity(templateKey)) {
+      return "community:" + eventId;
+    }
+    return messageId;
   }
 
   private void acknowledge(String messageId) {

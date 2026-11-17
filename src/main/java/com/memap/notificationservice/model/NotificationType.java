@@ -5,5 +5,6 @@ public enum NotificationType {
   ROADMAP,
   QUIZ,
   PAYMENT,
-  PROFILE
+  PROFILE,
+  COMMUNITY
 }
