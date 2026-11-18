@@ -46,7 +46,9 @@ class ClassAnnouncementConsumerTest {
         verify(stream).acknowledge("notification_stream", "notification_group", "2-0");
     }
 
-    @Test void roadmapUpdatesUseStableEventIdentityForRetryDeduplication() {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ROADMAP", "CLASS_ALLOCATION"})
+    void roadmapUpdatesUseStableEventIdentityForRetryDeduplication(String referenceType) {
         var redis = mock(StringRedisTemplate.class);
         @SuppressWarnings("unchecked") StreamOperations<String, Object, Object> stream = mock(StreamOperations.class);
         when(redis.opsForStream()).thenReturn(stream);
@@ -60,8 +62,9 @@ class ClassAnnouncementConsumerTest {
                         .channel(com.memap.notificationservice.model.Channel.SYSTEM).build()));
         when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
         var consumer = new NotificationStreamConsumer(redis, new NotificationStreamProperties(), repository, templates, push, new ObjectMapper());
+        String referenceId = referenceType.equals("ROADMAP") ? "roadmap-1" : "{\"classId\":\"class-1\",\"allocationId\":\"alloc-1\",\"roadmapId\":\"roadmap-1\"}";
         Map<Object, Object> values = new HashMap<>(Map.of("template_key", "ROADMAP_UPDATED", "origin_service", "roadmap-service",
-                "receiver_user_id", "learner-1", "reference_type", "ROADMAP", "reference_id", "roadmap-1",
+                "receiver_user_id", "learner-1", "reference_type", referenceType, "reference_id", referenceId,
                 "metadata", "{\"eventId\":\"evt-1:alloc-1:learner-1\",\"changeSummary\":\"A learning topic was updated.\"}"));
         consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("3-0")));
         var document = org.mockito.ArgumentCaptor.forClass(NotificationDocument.class);
@@ -69,6 +72,8 @@ class ClassAnnouncementConsumerTest {
         assertThat(document.getValue().getContent()).contains("A learning topic was updated")
                 .doesNotContain("evt-1", "answer");
         assertThat(document.getValue().getStreamMessageId()).isEqualTo("roadmap_updated:evt-1:alloc-1:learner-1");
+        assertThat(document.getValue().getReferenceId()).isEqualTo(referenceId);
+        assertThat(document.getValue().getReferenceType()).isEqualTo(referenceType);
         when(repository.existsByStreamMessageId("roadmap_updated:evt-1:alloc-1:learner-1")).thenReturn(true);
         consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("4-0")));
         verify(repository, times(1)).save(any());

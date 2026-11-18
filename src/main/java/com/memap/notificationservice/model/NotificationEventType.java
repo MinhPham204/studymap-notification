@@ -13,6 +13,7 @@ public enum NotificationEventType {
   ROADMAP_UPDATED,
   ROADMAP_COMPLETED,
   CLASS_ANNOUNCEMENT,
+  CLASS_LEARNING_ALERT,
 
   // Profile events
   PROFILE_WELCOME,

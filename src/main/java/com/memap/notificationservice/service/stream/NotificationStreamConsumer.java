@@ -181,6 +181,11 @@ public class NotificationStreamConsumer {
       title = "New class announcement";
       content = "Open your class to read the announcement.";
       channel = Channel.SYSTEM;
+    } else if ("CLASS_LEARNING_ALERT".equals(templateKey)) {
+      NotificationContent fixed = com.memap.notificationservice.service.ClassLearningNotificationContent.build(metadata);
+      title = fixed.title();
+      content = fixed.content();
+      channel = Channel.SYSTEM;
     } else if (CommunityNotificationContent.isCommunity(templateKey)) {
       // Fixed wording only: post/reply bodies and moderation reasons stay out of the inbox.
       NotificationContent fixed = CommunityNotificationContent.build(templateKey, metadata)
@@ -208,7 +213,15 @@ public class NotificationStreamConsumer {
         referenceId,
         deduplicationId);
 
-    var savedDocument = notificationMongoRepository.save(NotificationPersistenceMapper.toDocument(notification));
+    var document = NotificationPersistenceMapper.toDocument(notification);
+    com.memap.notificationservice.repository.document.NotificationDocument savedDocument;
+    if ("CLASS_LEARNING_ALERT".equals(templateKey)) {
+      document.setId(deduplicationId);
+      try { savedDocument = notificationMongoRepository.insert(document); }
+      catch (org.springframework.dao.DuplicateKeyException duplicate) { acknowledge(messageId); return; }
+    } else {
+      savedDocument = notificationMongoRepository.save(document);
+    }
     Notification saved = NotificationPersistenceMapper.toDomain(savedDocument);
 
     NotificationPushEvent pushEvent = new NotificationPushEvent(
@@ -233,6 +246,9 @@ public class NotificationStreamConsumer {
     }
     if ("CLASS_ANNOUNCEMENT".equals(templateKey)) {
       return "class-announcement:" + eventId;
+    }
+    if ("CLASS_LEARNING_ALERT".equals(templateKey)) {
+      return "class-learning-alert:" + eventId;
     }
     if ("ROADMAP_UPDATED".equals(templateKey)) {
       return "roadmap_updated:" + eventId;
