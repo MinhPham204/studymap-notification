@@ -18,7 +18,9 @@ import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
 class ClassAnnouncementConsumerTest {
-    @Test void classEventsPersistGenericContentAndDeduplicateAcrossTransportRetries() {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"c1:a1:s1", "v2:revision0-enrollment1", "v2:revision1-enrollment1"})
+    void classEventsPersistGenericContentAndDeduplicateAcrossTransportRetries(String eventId) {
         var redis = mock(StringRedisTemplate.class);
         @SuppressWarnings("unchecked") StreamOperations<String, Object, Object> stream = mock(StreamOperations.class);
         when(redis.opsForStream()).thenReturn(stream);
@@ -30,7 +32,7 @@ class ClassAnnouncementConsumerTest {
         var consumer = new NotificationStreamConsumer(redis, new NotificationStreamProperties(), repository, templates, push, new ObjectMapper());
         Map<Object, Object> values = new HashMap<>(Map.of("template_key", "CLASS_ANNOUNCEMENT", "origin_service", "roadmap-service",
                 "receiver_user_id", "s1", "reference_type", "CLASS", "reference_id", "c1",
-                "metadata", "{\"eventId\":\"c1:a1:s1\",\"body\":\"Private body\"}"));
+                "metadata", "{\"eventId\":\"" + eventId + "\",\"body\":\"Private body\"}"));
         consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("1-0")));
         var document = org.mockito.ArgumentCaptor.forClass(NotificationDocument.class);
         verify(repository).save(document.capture());
@@ -38,8 +40,8 @@ class ClassAnnouncementConsumerTest {
         assertThat(document.getValue().getContent()).doesNotContain("Private body", "eventId");
         assertThat(document.getValue().getReferenceType()).isEqualTo("CLASS");
         assertThat(document.getValue().getReferenceId()).isEqualTo("c1");
-        assertThat(document.getValue().getStreamMessageId()).isEqualTo("class-announcement:c1:a1:s1");
-        when(repository.existsByStreamMessageId("class-announcement:c1:a1:s1")).thenReturn(true);
+        assertThat(document.getValue().getStreamMessageId()).isEqualTo("class-announcement:" + eventId);
+        when(repository.existsByStreamMessageId("class-announcement:" + eventId)).thenReturn(true);
         consumer.processMessage(MapRecord.create("notification_stream", values).withId(RecordId.of("2-0")));
         verify(repository, times(1)).save(any()); verify(push, times(1)).publish(any());
         verify(stream).acknowledge("notification_stream", "notification_group", "1-0");

@@ -190,4 +190,14 @@ class ClassAnnouncementLiveTransportTest {
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(mapper.readTree(response.body()).at("/result/content")).hasSize(0);
     }
+    @Test @Order(3) void revisionIdentitiesPersistSeparatelyWhileTransportRetriesRemainDeduplicated() throws Exception {
+        long before = repository.count();
+        String first = "v2:" + "a".repeat(64), edited = "v2:" + "b".repeat(64);
+        publish(first, STUDENT);
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(repository.count()).isEqualTo(before + 1));
+        publish(first, STUDENT); publish(edited, STUDENT);
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(repository.count()).isEqualTo(before + 2));
+        assertThat(repository.findByStreamMessageId("class-announcement:" + first)).isPresent();
+        assertThat(repository.findByStreamMessageId("class-announcement:" + edited)).isPresent();
+    }
 }

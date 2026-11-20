@@ -42,8 +42,8 @@ public class NotificationContentBuilder {
             "Congratulations! You completed {{roadmapName}}"));
     TEMPLATES.put(NotificationEventType.PROFILE_WELCOME,
         new NotificationContent(
-            "Welcome to MeMap!",
-            "Welcome to MeMap, {{name}}!"));
+            "Welcome to StudyMap!",
+            "Welcome to StudyMap, {{name}}!"));
     TEMPLATES.put(NotificationEventType.PASSWORD_RESET_REQUESTED,
         new NotificationContent(
             "Password reset requested",

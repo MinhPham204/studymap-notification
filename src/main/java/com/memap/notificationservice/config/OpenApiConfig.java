@@ -25,7 +25,7 @@ public class OpenApiConfig {
                         .description("Notification management APIs for the Notification Service")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("MeMap Team")
+                                .name("StudyMap Team")
                                 .email("support@memap.com")))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()

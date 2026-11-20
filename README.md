@@ -1,6 +1,6 @@
 # Notification Service
 
-MeMap's notification service persists notifications in MongoDB, manages read state, consumes Redis Stream events, and delivers live updates through Redis Pub/Sub and Server-Sent Events (SSE).
+StudyMap's notification service persists notifications in MongoDB, manages read state, consumes Redis Stream events, and delivers live updates through Redis Pub/Sub and Server-Sent Events (SSE).
 
 HTTP port: **8091**; context path: **`/notification`**. The application/Compose service is `notification-service`; the existing source repository and directory are spelled **`notification-serice`** (missing the `v` in `service`).
 

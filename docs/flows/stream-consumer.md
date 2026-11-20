@@ -136,7 +136,7 @@ Seeded templates (15 total after this change):
 
 | `template_key`             | Title template                       |
 | -------------------------- | ------------------------------------ |
-| `PROFILE_WELCOME`          | Welcome to MeMap, {{name}}!          |
+| `PROFILE_WELCOME`          | Welcome to StudyMap, {{name}}!          |
 | `ROADMAP_SHARED`           | {{sender}} shared a roadmap with you |
 | `ROADMAP_PUBLISHED`        | Roadmap published                    |
 | `ROADMAP_COMPLETED`        | Roadmap completed                    |

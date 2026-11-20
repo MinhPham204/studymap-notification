@@ -102,7 +102,7 @@ public class MongoPersistenceInitializer implements ApplicationRunner {
                                                 "Your profile has been updated successfully.",
                                                 Channel.SYSTEM,
                                                 NotificationType.PROFILE),
-                                template("PROFILE_WELCOME", "Welcome to MeMap",
+                                template("PROFILE_WELCOME", "Welcome to StudyMap",
                                                 "Welcome {{name}}! Your account has been created successfully.",
                                                 Channel.SYSTEM, NotificationType.PROFILE),
                                 // A2.3: 4 missing seeds

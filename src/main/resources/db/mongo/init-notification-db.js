@@ -129,7 +129,7 @@
       content: "Your profile has been updated successfully.", notificationType: "PROFILE"
     },
     {
-      template_key: "PROFILE_WELCOME", title: "Welcome to MeMap",
+      template_key: "PROFILE_WELCOME", title: "Welcome to StudyMap",
       content: "Welcome {{name}}! Your account has been created successfully.", notificationType: "PROFILE"
     },
     {
