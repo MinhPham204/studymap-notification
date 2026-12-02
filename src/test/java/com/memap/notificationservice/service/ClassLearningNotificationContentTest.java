@@ -5,6 +5,13 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ClassLearningNotificationContentTest {
+  @Test void assignmentReviewKeepsTheResultInsideTheAssignment() {
+    var content = ClassLearningNotificationContent.build(Map.of(
+        "alertType", "ASSIGNMENT_REVIEWED", "feedback", "PRIVATE FEEDBACK"));
+    assertThat(content.title()).isEqualTo("Assignment reviewed");
+    assertThat(content.content()).contains("Open the assignment").doesNotContain("PRIVATE FEEDBACK");
+  }
+
   @Test void assignedDeadlineShowsLocalTimeWithoutRenderingPrivateMetadata() {
     var content = ClassLearningNotificationContent.build(Map.of(
         "alertType", "DEADLINE_ASSIGNED", "deadlineAt", "2026-11-19T03:30:00Z",

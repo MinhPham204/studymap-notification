@@ -16,6 +16,8 @@ public final class ClassLearningNotificationContent {
     try { deadline = " Deadline: " + TIME.format(Instant.parse(metadata.get("deadlineAt"))) + "."; }
     catch (RuntimeException unavailable) { /* Older events may not carry an exact deadline. */ }
     return switch (metadata.getOrDefault("alertType", "")) {
+      case "ASSIGNMENT_REVIEWED" -> new NotificationContent("Assignment reviewed",
+          "Your teacher reviewed your submission. Open the assignment to see your grade and feedback.");
       case "DEADLINE_ASSIGNED" -> new NotificationContent("New learning deadline",
           "Your teacher assigned or updated a deadline. Complete your work within the assigned time."
               + deadline + " Open the class roadmap to see all deadlines.");
