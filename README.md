@@ -168,7 +168,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build not
 docker compose -f docker-compose.yml -f docker-compose.dev.yml logs --tail 100 notification-service
 ```
 
-The root configuration overrides MongoDB to `mongodb:27017/notification-db` and Redis to `redis:6379`, loading service settings from `notification-serice/.env`. See the [StudyMap setup guide](https://github.com/MinhPham204/StudyMap#readme) for new-volume initialization and local Keycloak setup.
+The root configuration overrides MongoDB to `mongodb:27017/notification-db` and Redis to `redis:6379`, loading service settings from `notification-serice/.env`. See the [StudyMap setup guide](https://github.com/MinhPham204/studymap-platform#readme) for new-volume initialization and local Keycloak setup.
 
 ### Maven
 
@@ -231,4 +231,4 @@ See [ErrorCode.java](src/main/java/com/memap/notificationservice/exception/Error
 
 The [notification workflow](.github/workflows/notify-studymap.yml) runs on pushes to `main` or manually. With `STUDYMAP_DISPATCH_TOKEN`, it sends `notification-service-main-updated` to StudyMap; a missing token warns and skips sending.
 
-StudyMap's updater resolves this repository's `main` and updates gitlink `notification-serice` on StudyMap's default branch. It also supports scheduled checks every 15 minutes and manual runs. Publish the sender on this repository's `main` and the updater/helper on StudyMap's default branch to activate them. [Notification main](https://github.com/MinhPham204/notification-serice/tree/main) opens the branch directly; a submodule entry opens its recorded commit.
+StudyMap's updater resolves this repository's `main` and updates gitlink `notification-serice` on StudyMap's default branch. It also supports scheduled checks every 15 minutes and manual runs. Publish the sender on this repository's `main` and the updater/helper on StudyMap's default branch to activate them. [Notification main](https://github.com/MinhPham204/studymap-notification/tree/main) opens the branch directly; a submodule entry opens its recorded commit.

@@ -69,3 +69,8 @@ skills-lock.json
 
 # Deferred learning-alert test (kept locally)
 /src/test/java/com/memap/notificationservice/service/stream/LearningAlertConsumerTest.java
+
+# Local environment files (examples are tracked)
+.env
+.env.*
+!.env.example
